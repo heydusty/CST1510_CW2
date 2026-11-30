@@ -1,0 +1,3 @@
+DATA/users.txt
+__pycache__/
+*.env
