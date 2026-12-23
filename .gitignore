@@ -12,3 +12,6 @@ practice/**/users.txt
 /fetch_data.py
 /auth.py
 /DATA/
+
+*.db
+users.txt
