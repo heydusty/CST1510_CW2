@@ -6,3 +6,7 @@ secondaryBackgroundColor = "#0D1117"
 textColor = "#E6EDF3"
 primaryColor = "#2F81F7"
 font = "sans serif"
+
+# our own menu is drawn in app_model/session.py (show_menu)
+[client]
+showSidebarNavigation = false

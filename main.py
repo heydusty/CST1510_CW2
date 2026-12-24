@@ -12,11 +12,12 @@ from app_model.db import connect_database
 from app_model.records import count_records, get_all_records, load_csv
 from app_model.repo import add_status_column
 from app_model.schema import create_user_table
-from app_model.session import init_session, log_in, log_out
+from app_model.session import init_session, log_in, log_out, show_menu
 from app_model.users import UserManager
 
 st.set_page_config(page_title="GitHub Repo Monitor", page_icon=":material/monitoring:", layout="wide")
 init_session()
+show_menu()
 
 conn = connect_database()
 create_user_table(conn)
