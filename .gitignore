@@ -15,3 +15,5 @@ practice/**/users.txt
 
 *.db
 users.txt
+
+**/secrets.toml
