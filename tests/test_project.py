@@ -122,3 +122,69 @@ def test_ask_ai_without_a_key_does_not_crash():
 def test_short_password_is_refused(tmp_path):
     conn = make_db(tmp_path)
     assert register_user(conn, "dusty", "short")[0] is False
+
+# ---- CW2 classes -----------------------------------------------------------------
+
+from unittest.mock import MagicMock, patch
+
+from app_model.ai import AIAssistant
+from app_model.fetcher import DataFetcher
+from app_model.repo import Repo, add_status_column
+from app_model.users import UserManager
+
+
+def test_repo_status_ok():
+    assert Repo("a", 10, 0).status() == "OK"
+
+
+def test_repo_status_exactly_at_warning():          # edge case: >= not >
+    assert Repo("a", 50, 0).status() == "WARNING"
+
+
+def test_repo_status_exactly_at_limit():            # edge case: >= not >
+    assert Repo("a", 100, 0).status() == "OVER LIMIT"
+
+
+def test_repo_is_popular():
+    assert Repo("a", 0, 1000).is_popular() is True
+    assert Repo("a", 0, 999).is_popular() is False
+
+
+def test_add_status_column():
+    df = pd.DataFrame({"name": ["a", "b"], "open_issues": [5, 150], "stars": [1, 2]})
+    assert list(add_status_column(df)["status"]) == ["OK", "OVER LIMIT"]
+
+
+def test_fetcher_clean_fills_gaps_and_drops_duplicates():
+    fetcher = DataFetcher("example")
+    fetcher.raw = [
+        {"name": "app", "language": None, "stargazers_count": 5, "open_issues_count": 1},
+        {"name": "app", "language": "Python", "stargazers_count": 5, "open_issues_count": 1},   # duplicate
+        {"language": "Go"},                                                                     # no name
+    ]
+    df = fetcher.clean()
+    assert len(df) == 1
+    assert df.iloc[0]["language"] == "Unknown"
+
+
+def test_fetcher_fetch_without_the_real_network():
+    fake_response = MagicMock()
+    fake_response.json.side_effect = [[{"name": "one"}, {"name": "two"}], []]   # page 1, then an empty page
+    with patch("app_model.fetcher.requests.get", return_value=fake_response) as fake_get:
+        assert DataFetcher("example", pages=3).fetch() == 2
+    assert fake_get.call_count == 2          # it stopped at the empty page
+
+
+def test_user_manager_register_and_login(tmp_path):
+    users = UserManager(make_db(tmp_path))
+    assert users.register("dusty", "longenough1")[0] is True
+    assert users.login("dusty", "longenough1")[0] is True
+    assert users.count() == 1
+
+
+def test_ai_assistant_remembers_the_chat():
+    assistant = AIAssistant(pd.DataFrame({"x": [1, 2]}), client=FakeClient())
+    assert assistant.ask("How many rows?") == "fake answer"
+    assert len(assistant.history) == 2
+    assistant.clear()
+    assert assistant.history == []

@@ -79,3 +79,26 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
     except OpenAIError as error:
         return f"The AI service returned an error: {error}"
     return response.choices[0].message.content
+
+
+# ---- CW2: the same job as a class --------------------------------------------
+
+class AIAssistant:
+    """One chat about the data. The object remembers the conversation history."""
+
+    def __init__(self, df, api_key=None, history=None, client=None):
+        self.df = df
+        self.api_key = api_key
+        self.history = history if history is not None else []   # list of {"role", "content"}
+        self.client = client                                      # a fake client can be passed in for tests
+
+    def ask(self, question):
+        """Ask one question, remember both sides, and return the answer."""
+        answer = ask_ai(question, self.df, self.api_key, self.history, self.client)
+        self.history.append({"role": "user", "content": question})
+        self.history.append({"role": "assistant", "content": answer})
+        return answer
+
+    def clear(self):
+        """Forget the conversation."""
+        self.history.clear()

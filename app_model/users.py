@@ -101,3 +101,30 @@ def migrate_users_file(conn, path):
                 add_user(conn, name, password_hash)
                 added += 1
     return added
+
+# ---- CW2: the same jobs as a class -------------------------------------------
+
+class UserManager:
+    """Everything about users for one database connection.
+
+    The object keeps the connection, so the pages do not have to pass it every time.
+    """
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def register(self, username, password):
+        """Returns (True or False, a message)."""
+        return register_user(self.conn, username, password)
+
+    def login(self, username, password):
+        """Returns (True or False, a message)."""
+        return login_user(self.conn, username, password)
+
+    def get(self, username):
+        """(id, username, password_hash, role), or None."""
+        return get_user(self.conn, username.strip())
+
+    def count(self):
+        """How many users are registered."""
+        return len(get_all_users(self.conn))
