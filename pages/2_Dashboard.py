@@ -1,19 +1,20 @@
 """
 pages/2_Dashboard.py - Week 11: numbers and charts about the data.
 
-My question: which day has the highest average tip?
+My question: which language has the most stars, and which repos have too many open issues?
 """
 
 import streamlit as st
 
 from app_model.db import connect_database
 from app_model.records import get_all_records
+from app_model.repo import add_status_column
 from app_model.session import require_login
 
-st.set_page_config(page_title="Dashboard", layout="wide")
+st.set_page_config(page_title="Dashboard", page_icon=":material/bar_chart:", layout="wide")
 require_login()
 
-st.title("Dashboard")
+st.title(":material/bar_chart: Dashboard")
 conn = connect_database()
 df = get_all_records(conn)
 conn.close()
@@ -23,7 +24,7 @@ if df.empty:
     st.stop()
 
 # choose what to look at
-text_columns = list(df.select_dtypes(exclude="number").columns)
+text_columns = [c for c in df.select_dtypes(exclude="number").columns if c != "name"]   # every name is different, so it is no use for grouping
 number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
 
 category = st.sidebar.selectbox("Group by (text column)", text_columns)
@@ -54,6 +55,12 @@ left.subheader(f"Rows per {category}")
 left.bar_chart(df[category].value_counts())
 right.subheader(f"Average {value} per {category}")
 right.bar_chart(averages)
+
+# CW2: one Repo object per row decides OK / WARNING / OVER LIMIT
+status_df = add_status_column(df)
+st.subheader(":material/traffic: Repo status (from open issues)")
+st.metric("Repos over the limit", int((status_df["status"] == "OVER LIMIT").sum()))
+st.bar_chart(status_df["status"].value_counts())
 
 st.subheader(f"Every row: {value}")
 st.line_chart(df[value].reset_index(drop=True))

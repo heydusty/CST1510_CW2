@@ -1,0 +1,8 @@
+# Streamlit theme: black with a blue accent
+[theme]
+base = "dark"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#0D1117"
+textColor = "#E6EDF3"
+primaryColor = "#2F81F7"
+font = "sans serif"

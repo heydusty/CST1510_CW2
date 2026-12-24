@@ -9,10 +9,10 @@ from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
 
-st.set_page_config(page_title="Manage", layout="wide")
+st.set_page_config(page_title="Manage", page_icon=":material/edit_note:", layout="wide")
 require_login()
 
-st.title("Manage the data")
+st.title(":material/edit_note: Manage the data")
 conn = connect_database()
 
 df = get_all_records(conn)
@@ -23,7 +23,7 @@ if df.empty:
 columns = get_columns(conn)
 is_number = {c: pd.api.types.is_numeric_dtype(df[c]) for c in columns}
 
-add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
+add_tab, edit_tab, delete_tab = st.tabs([":material/add: Add a row", ":material/edit: Edit a value", ":material/delete: Delete a row"])
 
 with add_tab:
     with st.form("add_form"):

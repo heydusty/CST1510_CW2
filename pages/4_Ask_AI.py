@@ -6,12 +6,12 @@ import os
 
 import streamlit as st
 
-from app_model.ai import AI_PROVIDER, ask_ai
+from app_model.ai import AI_PROVIDER, AIAssistant
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
 
-st.set_page_config(page_title="Ask AI", layout="wide")
+st.set_page_config(page_title="Ask AI", page_icon=":material/smart_toy:", layout="wide")
 require_login()
 
 
@@ -26,7 +26,7 @@ def find_api_key():
         return None
 
 
-st.title("Ask AI about your data")
+st.title(":material/smart_toy: Ask AI about your data")
 st.caption(f"Provider: {AI_PROVIDER}")
 
 api_key = find_api_key()
@@ -49,6 +49,9 @@ if df.empty:
 if "chat" not in st.session_state:
     st.session_state["chat"] = []
 
+# The assistant object uses the chat list kept in session_state, so it survives reruns
+assistant = AIAssistant(df, api_key, st.session_state["chat"])
+
 for message in st.session_state["chat"]:
     with st.chat_message(message["role"]):
         st.write(message["content"])
@@ -58,14 +61,10 @@ if question:
     with st.chat_message("user"):
         st.write(question)
     with st.spinner("Thinking..."):
-        answer = ask_ai(question, df, api_key, st.session_state["chat"])
+        answer = assistant.ask(question)        # also adds both messages to the history
     with st.chat_message("assistant"):
         st.write(answer)
-    st.session_state["chat"] += [
-        {"role": "user", "content": question},
-        {"role": "assistant", "content": answer},
-    ]
 
 if st.session_state["chat"] and st.button("Clear chat"):
-    st.session_state["chat"] = []
+    assistant.clear()
     st.rerun()

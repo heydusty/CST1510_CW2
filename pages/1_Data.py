@@ -8,10 +8,10 @@ from app_model.db import connect_database
 from app_model.records import count_records, get_all_records, get_columns, search_records
 from app_model.session import require_login
 
-st.set_page_config(page_title="Data", layout="wide")
+st.set_page_config(page_title="Data", page_icon=":material/table_chart:", layout="wide")
 require_login()
 
-st.title("Data")
+st.title(":material/table_chart: Data")
 conn = connect_database()
 
 try:
@@ -27,10 +27,10 @@ search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
 
-# exercise: keep only rows where total_bill is inside the chosen range
-low, high = float(df["total_bill"].min()), float(df["total_bill"].max())
-chosen = st.slider("total_bill range", low, high, (low, high))
-df = df[df["total_bill"].between(*chosen)]
+# keep only rows where stars is inside the chosen range
+low, high = float(df["stars"].min()), float(df["stars"].max())
+chosen = st.slider("stars range", low, high, (low, high))
+df = df[df["stars"].between(*chosen)]
 
 # sort
 sort_column = st.selectbox("Sort by", df.columns)
