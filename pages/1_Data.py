@@ -28,9 +28,11 @@ if search_text:
     df = search_records(conn, search_column, search_text)
 
 # keep only rows where stars is inside the chosen range
-low, high = float(df["stars"].min()), float(df["stars"].max())
-chosen = st.slider("stars range", low, high, (low, high))
-df = df[df["stars"].between(*chosen)]
+# (a slider needs two different ends, so skip it for 0 or 1 matching rows)
+if len(df) > 1 and df["stars"].min() < df["stars"].max():
+    low, high = float(df["stars"].min()), float(df["stars"].max())
+    chosen = st.slider("stars range", low, high, (low, high))
+    df = df[df["stars"].between(*chosen)]
 
 # sort
 sort_column = st.selectbox("Sort by", df.columns)
